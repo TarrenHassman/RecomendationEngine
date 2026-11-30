@@ -1,0 +1,33 @@
+[
+  {
+    "recipe_id": "4e6f97c09c093150b9a2c040",
+    "title": "Chicken, Broccoli, Rice Casserole",
+    "ingredients": [
+      "2 cups cooked chicken, diced",
+      "1 cup broccoli florets",
+      "1 cup cooked rice",
+      "1 can cream of chicken soup",
+      "1/2 cup shredded cheddar cheese"
+    ],
+    "ingredient_count": 5,
+    "ner_tags": [
+      "broccoli",
+      "chicken",
+      "rice"
+    ],
+    "directions": [
+      "Preheat the oven to 350 degrees F.",
+      "Combine the chicken, broccoli, rice, and soup in a baking dish.",
+      "Top with cheese and bake until hot and bubbly."
+    ],
+    "step_count": 3,
+    "source": "Example",
+    "link": "https://example.com/recipes/chicken-broccoli-rice-casserole",
+    "score": 0.8124,
+    "matched_terms": [
+      "broccoli",
+      "chicken",
+      "rice"
+    ]
+  }
+]
