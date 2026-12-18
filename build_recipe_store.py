@@ -6,6 +6,7 @@ import random
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import numpy as np
 import pandas as pd
@@ -40,6 +41,16 @@ def make_recipe_id(title: str, ingredients: list[str], link: str) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
 
 
+def image_link(image_name: str) -> str:
+    image_name = image_name.strip()
+    if not image_name:
+        return ""
+    return (
+        "https://firebasestorage.googleapis.com/v0/b/nomnomicon-6fb2f.firebasestorage.app/o/explore%2F"
+        f"{quote(image_name, safe='')}.jpg?alt=media"
+    )
+
+
 def build_embedding_text(
     title: str, ingredients: list[str], ner_tags: list[str], directions: list[str]
 ) -> str:
@@ -53,40 +64,43 @@ def build_embedding_text(
 
 def reservoir_sample_recipes(
     csv_path: str,
-    sample_size: int = 200_000,
+    sample_size: int | None = None,
     seed: int = 42,
     chunksize: int = 25_000,
 ) -> list[dict[str, Any]]:
-    if sample_size <= 0:
+    if sample_size is not None and sample_size <= 0:
         raise ValueError("sample_size must be greater than zero")
     rng = random.Random(seed)
     reservoir: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
-    valid_count = 0
+    row_count = 0
 
     reader = pd.read_csv(
         csv_path,
         chunksize=chunksize,
         dtype=str,
         keep_default_na=False,
-        on_bad_lines="skip",
+        on_bad_lines="error",
     )
 
     for chunk in reader:
+        required_columns = {"Title", "Ingredients", "Instructions", "Cleaned_Ingredients", "Image_Name"}
+        missing_columns = required_columns - set(chunk.columns)
+        if missing_columns:
+            raise ValueError(f"Missing dataset columns: {', '.join(sorted(missing_columns))}")
         for row in chunk.itertuples(index=False):
-            title = getattr(row, "title", "").strip()
-            ingredients = parse_json_list(getattr(row, "ingredients", None))
-            directions = parse_json_list(getattr(row, "directions", None))
-            raw_ner = parse_json_list(getattr(row, "NER", None))
-            link = getattr(row, "link", "").strip()
-            source = getattr(row, "source", "").strip()
+            row_count += 1
+            title = row.Title.strip()
+            ingredients = parse_json_list(row.Ingredients)
+            directions = [line.strip() for line in row.Instructions.splitlines() if line.strip()]
+            raw_ner = parse_json_list(row.Cleaned_Ingredients)
+            image_name = row.Image_Name.strip()
 
-            if not title or len(ingredients) < 2 or len(directions) < 1:
-                continue
-
-            recipe_id = make_recipe_id(title, ingredients, link)
-            if recipe_id in seen_ids:
-                continue
+            recipe_id = make_recipe_id(title, ingredients, "")
+            duplicate_number = 0
+            while recipe_id in seen_ids:
+                duplicate_number += 1
+                recipe_id = make_recipe_id(title, ingredients, f"row:{row_count}:{duplicate_number}")
             seen_ids.add(recipe_id)
 
             ner_tags = sorted({tag for tag in (normalize_tag(item) for item in raw_ner) if tag})
@@ -98,33 +112,33 @@ def reservoir_sample_recipes(
                 "ner_tags": ner_tags,
                 "directions": directions,
                 "step_count": len(directions),
-                "source": source,
-                "link": link,
+                "source": "",
+                "link": image_link(image_name),
+                "image_name": image_name,
                 "embedding_text": build_embedding_text(title, ingredients, ner_tags, directions),
             }
 
-            valid_count += 1
-            if len(reservoir) < sample_size:
+            if sample_size is None or len(reservoir) < sample_size:
                 reservoir.append(record)
             else:
-                index = rng.randrange(valid_count)
+                index = rng.randrange(row_count)
                 if index < sample_size:
                     reservoir[index] = record
 
-    print(f"Scanned {valid_count} valid unique recipes -> sampled {len(reservoir)} rows (seed={seed}).")
+    print(f"Scanned {row_count} recipe rows -> indexed {len(reservoir)} rows (seed={seed}).")
     return reservoir
 
 
 def build_local_store(
     csv_path: str,
     out_dir: str,
-    sample_size: int = 10_000,
+    sample_size: int | None = None,
     seed: int = 42,
     model_name: str = "all-MiniLM-L6-v2",
 ) -> None:
     recipes = reservoir_sample_recipes(csv_path=csv_path, sample_size=sample_size, seed=seed)
     if not recipes:
-        raise ValueError("No valid recipes found in the input CSV")
+        raise ValueError("No recipes found in the input CSV")
 
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
@@ -145,9 +159,9 @@ def build_local_store(
 
 if __name__ == "__main__":
     build_local_store(
-        csv_path=os.getenv("INPUT_CSV", str(Path.home() / "Downloads/archive/recipes_data.csv")),
+        csv_path=os.getenv("INPUT_CSV", str(Path.home() / "Downloads/archive/recipes_dataset.csv")),
         out_dir=os.getenv("LOCAL_STORE_DIR", "./data/local_sample"),
-        sample_size=int(os.getenv("SAMPLE_SIZE", "10000")),
+        sample_size=int(os.environ["SAMPLE_SIZE"]) if "SAMPLE_SIZE" in os.environ else None,
         seed=int(os.getenv("SAMPLE_SEED", "42")),
         model_name=os.getenv("LOCAL_EMBED_MODEL", "all-MiniLM-L6-v2"),
     )

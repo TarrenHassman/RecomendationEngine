@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"name": "machineLearning",
+			"path": "."
+		},
+		{
+			"name": "archive",
+			"path": "../../Downloads/archive"
+		}
+	],
+	"settings": {}
+}

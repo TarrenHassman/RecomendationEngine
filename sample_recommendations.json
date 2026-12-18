@@ -1,32 +1,45 @@
 [
   {
-    "recipe_id": "4e6f97c09c093150b9a2c040",
-    "title": "Chicken, Broccoli, Rice Casserole",
+    "recipe_id": "b3b14971362aaa61d7636068",
+    "title": "The Garlickiest Fried Rice",
     "ingredients": [
-      "2 cups cooked chicken, diced",
-      "1 cup broccoli florets",
-      "1 cup cooked rice",
-      "1 can cream of chicken soup",
-      "1/2 cup shredded cheddar cheese"
+      "8 garlic cloves, thinly sliced",
+      "1/3 cup grapeseed or vegetable oil",
+      "Kosher salt",
+      "1 (2\") piece ginger, peeled, finely chopped",
+      "1 large egg, beaten to blend",
+      "3 cups chilled cooked short-grain rice",
+      "2 tsp. toasted sesame oil",
+      "4 scallions, thinly sliced on a diagonal",
+      "3/4 cup coarsely chopped cilantro",
+      "2 tsp. toasted sesame seeds"
     ],
-    "ingredient_count": 5,
+    "ingredient_count": 10,
     "ner_tags": [
-      "broccoli",
-      "chicken",
-      "rice"
+      "1 2 piece ginger peeled finely chopped",
+      "1 large egg beaten to blend",
+      "13 cup grapeseed or vegetable oil",
+      "2 tsp toasted sesame oil",
+      "2 tsp toasted sesame seeds",
+      "3 cups chilled cooked short-grain rice",
+      "34 cup coarsely chopped cilantro",
+      "4 scallions thinly sliced on a diagonal",
+      "8 garlic cloves thinly sliced",
+      "kosher salt"
     ],
     "directions": [
-      "Preheat the oven to 350 degrees F.",
-      "Combine the chicken, broccoli, rice, and soup in a baking dish.",
-      "Top with cheese and bake until hot and bubbly."
+      "Toss garlic and grapeseed oil in a large nonstick skillet. Arrange garlic in a single layer and set over medium heat. Cook, shaking pan often, until garlic is barely golden and crisp (oil should stop bubbling at this point), about 5 minutes. Using a slotted spoon, transfer garlic chips to paper towels to drain; season with salt.",
+      "Increase heat to medium-high and cook ginger in oil in the same skillet, stirring occasionally, until just softened and fragrant, about 2 minutes. Add egg and stir to break up; cook until just set (this will take a matter of seconds). Add rice and sesame oil and toss to combine. Cook, undisturbed, pressing down on rice with a spatula so it makes good contact with the pan, until rice begins to crisp, about 2 minutes. Give rice a toss, then press down on it again, cooking until you get more crispy bits, about 2 minutes. Remove skillet from heat and toss in scallions and half of garlic chips; season with salt.",
+      "Transfer fried rice to a platter and scatter cilantro, sesame seeds, and remaining garlic chips on top.",
+      "Garlic chips can be made 1 day ahead. Store airtight at room temperature."
     ],
-    "step_count": 3,
-    "source": "Example",
-    "link": "https://example.com/recipes/chicken-broccoli-rice-casserole",
-    "score": 0.8124,
+    "step_count": 4,
+    "source": "",
+    "link": "https://firebasestorage.googleapis.com/v0/b/nomnomicon-6fb2f.firebasestorage.app/o/explore%2Fthe-garlickiest-fried-rice.jpg?alt=media",
+    "image_name": "the-garlickiest-fried-rice",
+    "score": 0.6994,
     "matched_terms": [
-      "broccoli",
-      "chicken",
+      "garlic",
       "rice"
     ]
   }

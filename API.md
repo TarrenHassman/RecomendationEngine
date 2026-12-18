@@ -1,5 +1,32 @@
 # Ingredient Recommendation API
 
+When deployed through Firebase Hosting, prefix the paths in this document with
+`/api` (for example, `POST /api/recommendations/by-ingredients`). Direct
+requests to the FastAPI server continue to support the original paths as well.
+`GET /api/health` reports the number of indexed recipes and the model name.
+
+The recipe index is built from `~/Downloads/archive/recipes_dataset.csv` by
+running `python build_recipe_store.py`. Set `INPUT_CSV` to use a different
+location, `LOCAL_STORE_DIR` to change the output directory, or `SAMPLE_SIZE`
+to limit the index to a sample. By default, every CSV row is indexed, including
+duplicates and incomplete records; missing fields remain empty. Rebuild and redeploy the Cloud Run
+image after changing the index. The dataset contains image names but no source
+URLs, so `source` is empty and `link` is a Firebase Storage image URL derived
+from `image_name` with a `.jpg` suffix. If the image name is empty, `link` is also empty. Constructed
+URLs are not checked for object existence or public access.
+The link-sorting script requires a separate CSV with a `link` column; it cannot
+determine link availability from this dataset.
+
+To run the live integration tests against Firebase Hosting, install `httpx`
+in the Python environment and run from this directory:
+
+```bash
+LIVE_API_BASE_URL=https://nomnomicon-6fb2f.web.app/api python -m unittest -v test_server.LiveServerTests
+```
+
+The live tests are skipped unless `LIVE_API_BASE_URL` is set. They make real
+requests and may incur Cloud Run charges.
+
 ## `POST /recommendations/by-ingredients`
 
 Returns up to `top_k` recipe recommendations as a JSON array. Each array item is a recipe object with its recipe data plus a similarity `score` and the input `matched_terms`. The response is an array directly, not an object containing a `results` property. The internal `embedding_text` field is omitted.
@@ -36,7 +63,7 @@ curl -X POST "https://api.example.com/recommendations/by-ingredients" \
 
 ### Response
 
-A successful request returns `200 OK` and a JSON array. Each item contains the recipe fields `recipe_id`, `title`, `ingredients`, `ingredient_count`, `ner_tags`, `directions`, `step_count`, `source`, and `link`, followed by:
+A successful request returns `200 OK` and a JSON array. Each item contains the recipe fields `recipe_id`, `title`, `ingredients`, `ingredient_count`, `ner_tags`, `directions`, `step_count`, `source`, `link`, and `image_name`, followed by:
 
 | Field | Type | Description |
 | --- | --- | --- |
